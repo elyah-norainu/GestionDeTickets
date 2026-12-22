@@ -1,0 +1,31 @@
+<%- include('head', {titre: 'Mon profil' }) %>
+    <section class="card narrow">
+        <form method="post" action="/profil">
+            <div class="duo"><label>Nom<input name="nom" value="<%= me.nom %>" required></label><label>Prénom<input
+                        name="prenom" value="<%= me.prenom %>" required></label></div>
+            <label>Téléphone<input name="telephone" value="<%= me.telephone %>" required></label><label>Email<input
+                    type="email" name="email" value="<%= me.email %>" required></label><button
+                class="btn">Enregistrer</button>
+        </form>
+    </section>
+    <section class="card narrow">
+        <h3><%- ico('key') %>Changer mon mot de passe</h3>
+        <form method="post" action="/profil/mot-de-passe">
+            <label>Mot de passe actuel<input type="password" name="actuel" autocomplete="current-password"
+                    required></label>
+            <label>Nouveau mot de passe<input type="password" name="nouveau" minlength="6" autocomplete="new-password"
+                    required></label>
+            <label>Confirmer le nouveau mot de passe<input type="password" name="confirmation" minlength="6"
+                    autocomplete="new-password" required></label>
+            <button class="btn">Mettre à jour</button>
+        </form>
+    </section>
+    <section class="card narrow">
+        <h3><%- ico('trash') %>Supprimer mon compte</h3>
+        <p class="mute">Action définitive. Impossible si vous êtes propriétaire d'un projet.</p>
+        <form method="post" action="/profil/supprimer"
+            onsubmit="return confirm('Supprimer définitivement votre compte ?')"><label>Mot de passe<input
+                    type="password" name="motDePasse" required></label><button class="btn danger">Supprimer mon
+                compte</button></form>
+    </section>
+    <%- include('foot') %>

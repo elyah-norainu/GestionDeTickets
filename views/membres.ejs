@@ -1,0 +1,59 @@
+<%- include('head', {titre: 'Équipe · ' + pr.nom, actions: '<a class="btn ghost small" href="/projets/' + pr._id + '">'
+    + ico('back') + 'Tableau Kanban</a>' }) %>
+    <section class="card">
+        <table>
+            <tr>
+                <th>Personne</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th></th>
+            </tr>
+            <% pr.membres.forEach(m=> { const u = nom[String(m.utilisateur)];
+                const peut = m.role !== 'proprietaire' && (role === 'proprietaire' || (role === 'admin' && m.role ===
+                'membre')); %>
+                <tr>
+                    <td>
+                        <%= u.prenom %>
+                            <%= u.nom %>
+                    </td>
+                    <td>
+                        <%= u.email %>
+                    </td>
+                    <td>
+                        <% if (role==='proprietaire' && m.role !=='proprietaire' ) { %>
+                            <form method="post" action="/projets/<%= pr._id %>/membres/<%= m.utilisateur %>/role">
+                                <select name="role" onchange="this.form.submit()">
+                                    <% ['membre','admin'].forEach(r=> { %><option <%=r===m.role ? 'selected' : '' %>><%=
+                                                r %>
+                                        </option>
+                                        <% }) %>
+                                </select></form>
+                            <% } else { %><span class="badge">
+                                    <%= m.role %>
+                                </span>
+                                <% } %>
+                    </td>
+                    <td>
+                        <% if (peut) { %>
+                            <form method="post" action="/projets/<%= pr._id %>/membres/<%= m.utilisateur %>/retirer">
+                                <button class="btn ghost small"><%- ico('x') %>Retirer</button></form>
+                            <% } %>
+                    </td>
+                </tr>
+                <% }) %>
+        </table>
+    </section>
+    <% if (role !=='membre' ) { %>
+        <section class="card">
+            <h3><%- ico('plus') %>Ajouter à l'équipe</h3>
+            <form method="post" action="/projets/<%= pr._id %>/membres" class="row">
+                <label>Email<input type="email" name="email" required></label><label>Rôle<select name="role">
+                        <option value="membre">membre</option>
+                        <% if (role==='proprietaire' ) { %>
+                            <option value="admin">admin</option>
+                            <% } %>
+                    </select></label><button class="btn">Ajouter</button>
+            </form>
+        </section>
+        <% } %>
+            <%- include('foot') %>

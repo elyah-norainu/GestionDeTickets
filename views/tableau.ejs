@@ -1,0 +1,8 @@
+<%- include('head', {titre: 'Tableau de bord'}) %>
+<div class="cols"><section class="card"><h3>Avancement des projets</h3><% avancement.forEach(a => { %><div class="prog"><div class="row between"><span><%= a.projet %></span><b><%= a.pct %> %</b></div><div class="bar"><i style="width:<%= a.pct %>%"></i></div></div><% }) %></section>
+<section class="card"><h3>Tickets par statut</h3><table><tr><th>Projet</th><th>Statut</th><th>Nombre</th></tr><% parStatut.forEach(r => { %><tr><td><%= r.projet %></td><td><%= r.statut %></td><td><%= r.n %></td></tr><% }) %></table></section></div>
+<div class="cols"><section class="card"><h3><%- ico('alert') %>Tickets en retard</h3><% if (!enRetard.length) { %><p class="mute">Aucun retard.</p><% } %><% enRetard.forEach(t => { %>
+<div class="row between late"><span><a href="/tickets/<%= t._id %>"><%= t.titre %></a> <small class="mute"><%= t.projet %></small></span><b><%= t.jours %> j</b></div><% }) %></section>
+<section class="card"><h3>Charge de travail</h3><table><tr><th>Personne</th><th>Tickets ouverts</th></tr><% charge.forEach(c => { %><tr><td><%= c.nom %></td><td><%= c.n %></td></tr><% }) %></table></section></div>
+<section class="card"><h3><%- ico('msg') %>Tickets les plus commentés</h3><% top.forEach(t => { %><div class="row between"><a href="/tickets/<%= t.ticket %>"><%= t.titre %></a><span class="mute"><%= t.projet %> · <%= t.n %> commentaires</span></div><% }) %></section>
+<%- include('foot') %>

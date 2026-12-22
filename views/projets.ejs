@@ -1,0 +1,14 @@
+<%- include('head', {titre: 'Mes projets'}) %>
+<div class="grid3">
+<% projets.forEach(pr => { const role = pr.membres.find(m => String(m.utilisateur) === String(me._id)).role; const gere = role !== 'membre'; %>
+<article class="card proj"><div class="row between"><span class="badge"><%= role %></span><span class="etat <%= pr.statut %>"><%= pr.statut %></span></div>
+<h3><a href="/projets/<%= pr._id %>"><%= pr.nom %></a></h3><p class="mute"><%= pr.description %></p>
+<div class="row"><a class="btn small" href="/projets/<%= pr._id %>">Ouvrir</a><a class="btn ghost small" href="/projets/<%= pr._id %>/membres">Équipe (<%= pr.membres.length %>)</a></div>
+<% if (gere) { %><details><summary><%- ico('edit') %>Modifier</summary><form method="post" action="/projets/<%= pr._id %>/modifier">
+<label>Nom<input name="nom" value="<%= pr.nom %>" required></label><label>Description<input name="description" value="<%= pr.description %>"></label>
+<label>Statut<select name="statut"><% ['Actif','Inactif','Archivé'].forEach(s => { %><option <%= s === pr.statut ? 'selected' : '' %>><%= s %></option><% }) %></select></label><button class="btn small">Enregistrer</button></form>
+<% if (role === 'proprietaire') { %><form method="post" action="/projets/<%= pr._id %>/supprimer" onsubmit="return confirm('Supprimer ce projet, ses tickets et ses commentaires ?')"><button class="btn danger small"><%- ico('trash') %>Supprimer</button></form><% } %></details><% } %></article>
+<% }) %>
+<article class="card nouveau"><h3><%- ico('plus') %>Nouveau projet</h3><form method="post" action="/projets"><label>Nom<input name="nom" required></label><label>Description<input name="description"></label><button class="btn">Créer</button></form></article>
+</div>
+<%- include('foot') %>

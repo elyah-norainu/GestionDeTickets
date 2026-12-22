@@ -1,0 +1,87 @@
+<%- include('head', {titre: pr.nom, actions: '<span class="etat ' + pr.statut + '">' + pr.statut
+    + '</span><a class="btn ghost small" href="/projets/' + pr._id + '/membres">Équipe</a>' }) %>
+    <% const nm=Object.fromEntries(membres.map(u=> [String(u._id), u])); const n = (s) => (resume.parStatut.find(x =>
+        x._id === s) || {n: 0}).n;
+        const retard = (resume.enRetard[0] || {n: 0}).n, sans = (resume.sansAssigne[0] || {n: 0}).n; %>
+        <section class="stats">
+            <% STATUTS.forEach(s=> { %><div class="card stat"><b>
+                        <%= n(s) %>
+                    </b><span>
+                        <%= s %>
+                    </span></div>
+                <% }) %>
+                    <div class="card stat <%= retard ? 'hot' : '' %>"><b>
+                            <%= retard %>
+                        </b><span>En retard</span></div>
+                    <div class="card stat"><b>
+                            <%= sans %>
+                        </b><span>Sans assigné</span></div>
+        </section>
+        <% if (pr.statut==='Actif' ) { %>
+            <details class="card">
+                <summary class="btn small"><%- ico('plus') %>Nouveau ticket</summary>
+                <form method="post" action="/projets/<%= pr._id %>/tickets">
+                    <div class="duo"><label>Titre<input name="titre" required></label><label>Date d'estimation<input
+                                type="date" name="estimation" min="<%= iso(new Date()) %>" required></label></div>
+                    <label>Description<input name="description"></label><label>Assigner à<select name="assignes"
+                            multiple size="3">
+                            <% membres.forEach(u=> { %><option value="<%= u._id %>">
+                                    <%= u.prenom %>
+                                        <%= u.nom %>
+                                </option>
+                                <% }) %>
+                        </select></label><button class="btn">Créer le ticket</button>
+                </form>
+            </details>
+            <% } else { %>
+                <div class="msg err"><%- ico('alert') %>Projet <%= pr.statut.toLowerCase() %> : consultation seulement,
+                            aucun nouveau ticket.</div>
+                <% } %>
+                    <section class="board">
+                        <% STATUTS.forEach((s, i)=> { const l = liste.filter(t => t.statut === s); %>
+                            <div class="lane l<%= i %>">
+                                <h3>
+                                    <%= s %><em>
+                                            <%= l.length %>
+                                        </em>
+                                </h3>
+                                <% l.forEach(t=> { const tard = s !== 'Terminé' && t.estimation < new Date(); %>
+                                        <article class="card tk"><a href="/tickets/<%= t._id %>">
+                                                <%= t.titre %>
+                                            </a>
+                                            <div class="meta <%= tard ? 'late' : '' %>"><%- ico(tard ? 'alert' : 'cal' )
+                                                    %>
+                                                    <%= fmt(t.estimation) %>
+                                            </div>
+                                            <div class="row between">
+                                                <div class="avatars">
+                                                    <% t.assignes.forEach(a=> { const u = nm[String(a)]; if (u) { %><i
+                                                            title="<%= u.prenom %> <%= u.nom %>">
+                                                            <%= u.prenom[0] %>
+                                                                <%= u.nom[0] %>
+                                                        </i>
+                                                        <% } }) %>
+                                                </div>
+                                                <form method="post" action="/tickets/<%= t._id %>/statut"><select
+                                                        name="statut" onchange="this.form.submit()">
+                                                        <% STATUTS.forEach(x=> { %><option <%=x===s ? 'selected' : '' %>
+                                                                ><%= x %>
+                                                            </option>
+                                                            <% }) %>
+                                                    </select></form>
+                                            </div>
+                                            <div class="row"><a class="btn ghost small" href="/tickets/<%= t._id %>"
+                                                    title="Ouvrir / modifier"><%- ico('edit') %>Modifier</a>
+                                                <% if (String(t.creePar)===String(me._id)) { %>
+                                                    <form method="post" action="/tickets/<%= t._id %>/supprimer"
+                                                        onsubmit="return confirm('Supprimer ce ticket ?')"><button
+                                                            class="btn danger small" title="Supprimer"><%- ico('trash')
+                                                                %></button></form>
+                                                    <% } %>
+                                            </div>
+                                        </article>
+                                        <% }) %>
+                            </div>
+                            <% }) %>
+                    </section>
+                    <%- include('foot') %>

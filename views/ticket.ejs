@@ -1,0 +1,73 @@
+<%- include('head', {titre: t.titre, actions: '<a class="btn ghost small" href="/projets/' + pr._id + '">' + ico('back')
+    + pr.nom + '</a>' }) %>
+    <% const nm=Object.fromEntries(membres.map(u=> [String(u._id), u])); const moi = String(me._id); %>
+        <div class="cols">
+            <section class="card">
+                <div class="row"><span class="badge">
+                        <%= t.statut %>
+                    </span><span class="meta"><%- ico('cal') %>Échéance : <%= fmt(t.estimation) %></span></div>
+                <p>
+                    <%= t.description %>
+                </p>
+                <p class="mute">Créé le <%= fmt(t.creeLe) %> par <%= nm[String(t.creePar)] ?
+                            nm[String(t.creePar)].prenom + ' ' + nm[String(t.creePar)].nom : 'un ancien membre' %>
+                </p>
+                <h4>Assignés</h4>
+                <p>
+                    <% if (!t.assignes.length) { %><span class="mute">Personne</span>
+                        <% } %>
+                            <% t.assignes.forEach(a=> { const u = nm[String(a)]; if (u) { %><span class="badge">
+                                    <%= u.prenom %>
+                                        <%= u.nom %>
+                                </span>
+                                <% } }) %>
+                </p>
+                <h4><%- ico('edit') %> Modifier le ticket</h4>
+                <form method="post" action="/tickets/<%= t._id %>/modifier"><label>Titre<input name="titre"
+                            value="<%= t.titre %>" required></label>
+                    <label>Description<input name="description" value="<%= t.description %>"></label><label>Date
+                        d'estimation<input type="date" name="estimation" value="<%= iso(t.estimation) %>"
+                            required></label>
+                    <label>Assignés<select name="assignes" multiple size="3">
+                            <% membres.forEach(u=> { %><option value="<%= u._id %>" <%=t.assignes.some(a=> String(a) ===
+                                    String(u._id)) ? 'selected' : '' %>><%= u.prenom %>
+                                        <%= u.nom %>
+                                </option>
+                                <% }) %>
+                        </select></label><button class="btn small">Enregistrer</button>
+                </form>
+                <% if (String(t.creePar)===moi) { %>
+                    <form method="post" action="/tickets/<%= t._id %>/supprimer"
+                        onsubmit="return confirm('Supprimer ce ticket ?')"><button class="btn danger small"><%-
+                                ico('trash') %>Supprimer</button></form>
+                    <% } %>
+            </section>
+            <section class="card">
+                <h3><%- ico('msg') %>Commentaires (<%= liste.length %>)</h3>
+                <% liste.forEach(c=> { %><div class="com">
+                        <div class="row between"><b>
+                                <%= c.a ? c.a.prenom + ' ' + c.a.nom : 'Ancien membre' %>
+                            </b><span class="mute">
+                                <%= fmt(c.creeLe) %>
+                            </span></div>
+                        <p>
+                            <%= c.contenu %>
+                        </p>
+                        <% if (String(c.auteur)===moi) { %>
+                            <details>
+                                <summary><%- ico('edit') %>Modifier</summary>
+                                <form method="post" action="/commentaires/<%= c._id %>/modifier" class="row"><input
+                                        name="contenu" value="<%= c.contenu %>" required><button
+                                        class="btn small">OK</button></form>
+                                <form method="post" action="/commentaires/<%= c._id %>/supprimer"><button
+                                        class="btn danger small"><%- ico('trash') %>Supprimer</button></form>
+                            </details>
+                            <% } %>
+                    </div>
+                    <% }) %>
+                        <form method="post" action="/tickets/<%= t._id %>/commentaires" class="row"><input
+                                name="contenu" placeholder="Écrire un commentaire…" required><button
+                                class="btn small"><%- ico('plus') %>Publier</button></form>
+            </section>
+        </div>
+        <%- include('foot') %>

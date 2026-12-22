@@ -1,0 +1,5 @@
+<%- include('head', {titre: 'Recherche'}) %>
+<form method="get" action="/recherche" class="row bigsearch"><input name="q" value="<%= q %>" placeholder="Mots du titre ou de la description" autofocus><button class="btn"><%- ico('search') %>Chercher</button></form>
+<section class="card"><% if (q && !liste.length) { %><p class="mute">Aucun résultat pour « <%= q %> ».</p><% } %><% liste.forEach(t => { %>
+<div class="row between"><span><a href="/tickets/<%= t._id %>"><%= t.titre %></a><br><small class="mute"><%= t.description %></small></span><span class="badge"><%= t.statut %></span></div><% }) %></section>
+<%- include('foot') %>

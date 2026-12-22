@@ -1,0 +1,6 @@
+<%- include('head', {titre: 'Mes tickets'}) %>
+<section class="card"><% if (!liste.length) { %><p class="mute">Aucun ticket en cours ne vous est assigné.</p><% } else { %>
+<table><tr><th>Ticket</th><th>Projet</th><th>Statut</th><th>Échéance</th></tr><% liste.forEach(t => { const tard = t.estimation < now; %>
+<tr><td><a href="/tickets/<%= t._id %>"><%= t.titre %></a></td><td><%= t.p.nom %></td><td><span class="badge"><%= t.statut %></span></td>
+<td class="<%= tard ? 'late' : '' %>"><%- ico(tard ? 'alert' : 'cal') %><%= fmt(t.estimation) %></td></tr><% }) %></table><% } %></section>
+<%- include('foot') %>

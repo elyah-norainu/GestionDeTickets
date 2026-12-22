@@ -1,0 +1,1 @@
+Placer ici les captures : kanban, ticket, tableau de bord, recherche, mot de passe oublié, message d'erreur.

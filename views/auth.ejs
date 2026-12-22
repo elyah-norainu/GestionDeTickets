@@ -1,0 +1,60 @@
+<%- include('head', {titre: '' }) %>
+    <div class="split">
+        <section class="hero">
+            <div class="logo big"><%- ico('logo') %></div>
+            <h1>Tickets UAZ</h1>
+            <p>Le service informatique avance en équipe : projets, tickets, échéances et discussions au même endroit.
+            </p>
+        </section>
+        <section class="formbox">
+            <% const m=mode; %>
+                <h2>
+                    <%= {connexion:'Connexion', inscription:'Créer un compte', oubli:'Mot de passe oublié',
+                        reset:'Nouveau mot de passe'}[m] %>
+                </h2>
+                <% if (locals.erreur) { %>
+                    <div class="msg err"><%- ico('alert') %>
+                            <%= erreur %>
+                    </div>
+                    <% } %>
+                        <% if (m==='connexion' ) { %>
+                            <form method="post" action="/connexion"><label>Email<input type="email" name="email"
+                                        required></label><label>Mot de passe<input type="password" name="motDePasse"
+                                        required></label>
+                                <button class="btn">Se connecter</button>
+                            </form>
+                            <p class="liens"><a href="/oubli">Mot de passe oublié ?</a> · <a href="/inscription">Créer
+                                    un compte</a></p>
+                            <% } else if (m==='inscription' ) { %>
+                                <form method="post" action="/inscription">
+                                    <div class="duo"><label>Nom<input name="nom" required></label><label>Prénom<input
+                                                name="prenom" required></label></div>
+                                    <label>Téléphone<input name="telephone" placeholder="034 12 345 67"
+                                            required></label><label>Email<input type="email" name="email"
+                                            required></label>
+                                    <label>Mot de passe<input type="password" name="motDePasse" minlength="6"
+                                            required></label><button class="btn">Créer mon compte</button>
+                                </form>
+                                <p class="liens"><a href="/connexion">J'ai déjà un compte</a></p>
+                                <% } else if (m==='oubli' ) { %>
+                                    <form method="post" action="/oubli"><label>Email du compte<input type="email"
+                                                name="email" required></label><button class="btn"><%- ico('key')
+                                                %>Générer le lien</button></form>
+                                    <% if (locals.envoye) { %>
+                                        <div class="msg good"><%- ico('check') %><span>
+                                                    <% if (locals.lien) { %>Lien valable 1 heure : <a
+                                                            href="<%= lien %>">
+                                                            <%= lien %>
+                                                        </a>
+                                                        <% } else { %>Si ce compte existe, un lien a été créé.<% } %>
+                                                </span></div>
+                                        <% } %>
+                                            <p class="liens"><a href="/connexion">Retour</a></p>
+                                            <% } else { %>
+                                                <form method="post"><label>Nouveau mot de passe<input type="password"
+                                                            name="motDePasse" minlength="6" required></label><button
+                                                        class="btn">Enregistrer</button></form>
+                                                <% } %>
+        </section>
+    </div>
+    <%- include('foot') %>

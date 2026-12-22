@@ -1,0 +1,13 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= locals.titre || 'Tickets UAZ' %> · Tickets UAZ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head><body class="<%= me ? 'app' : 'invite' %>">
+<% if (me) { %>
+<nav class="dock"><div class="logo"><%- ico('logo') %></div>
+<% [['/projets','folder','Projets'],['/mes-tickets','list','Mes tickets'],['/tableau','grid','Tableau de bord'],['/recherche','search','Recherche'],['/profil','user','Profil']].forEach(l => { %>
+<a href="<%= l[0] %>" class="<%= path.startsWith(l[0]) ? 'on' : '' %>"><%- ico(l[1]) %><span><%= l[2] %></span></a><% }) %>
+<form method="post" action="/deconnexion"><button class="lien"><%- ico('out') %><span>Déconnexion</span></button></form></nav>
+<main><header class="top"><div><small>Bonjour, <%= me.prenom %></small><h1><%= locals.titre %></h1></div><% if (locals.actions) { %><div class="row"><%- actions %></div><% } %></header>
+<% } %>
+<% if (locals.e) { %><div class="msg err"><%- ico('alert') %><%= e %></div><% } %>
+<% if (locals.ok) { %><div class="msg good"><%- ico('check') %><%= ok %></div><% } %>
